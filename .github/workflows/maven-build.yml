@@ -26,7 +26,7 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}  # Providing this prevents reaching the GitHub request limits
     steps:
       - name: 📄 Checkout the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0  # Sonar needs full history
           persist-credentials: false
@@ -103,18 +103,11 @@ jobs:
   # Deploys every module (parent POM; app JAR with its sources, javadoc and tests JARs), GPG-signed.
   # The central-publishing profile and the Sonatype distributionManagement stay in
   # the POM: extensions still on the old template inherit them for their own deploy.
-  # A release already published is skipped (public releases are immutable), and a
-  # private copy of this repository never deploys to the public repository.
   # See RELEASE.md for LTS branch documentation
   deploy-jfrog-io:
     needs: build
-    if: ${{ github.event.repository.visibility == 'public' && needs.build.outputs.is_release == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v')) }}
+    if: ${{ needs.build.outputs.is_release == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v')) }}
     runs-on: ubuntu-latest
-    # One deployment per version at a time, so the published check of a later run sees the
-    # finished result of an earlier one; a running deployment is never cancelled
-    concurrency:
-      group: deploy-jfrog-io-${{ github.repository }}-${{ needs.build.outputs.project_version }}
-      cancel-in-progress: false
     permissions:
       contents: read
       packages: read
@@ -122,11 +115,9 @@ jobs:
       IO_JFROG_SBB_POLARION_TOKEN: ${{ secrets.IO_JFROG_SBB_POLARION_TOKEN }}
       COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE }}
       GITHUB_TOKEN: ${{ github.token }}  # Providing this prevents reaching the GitHub request limits
-      PROJECT_VERSION: ${{ needs.build.outputs.project_version }}
-      DEPLOY_URL: https://sbb.jfrog.io/artifactory/polarion-opensource-mvn
     steps:
       - name: 📄 Checkout the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -141,60 +132,12 @@ jobs:
         # -DskipTests still packages the test-jar that extensions depend on;
         # -Dmaven.test.skip=true would not. -DdeployAtEnd uploads nothing until every
         # module has built and been signed, so a build or signing failure uploads nothing.
-        #
-        # A release counts as published only when all twelve files exist (parent POM; app
-        # JAR, POM, sources, javadoc and tests JAR; each with its .asc signature); an upload
-        # that stopped half-way fails the job instead of being skipped on every later run.
-        # A version already released on Maven Central is never published again under the
-        # same coordinates. Only HTTP 404 means missing; any other answer stops the job. The
-        # JFrog checks authenticate with the deploy token through the storage API: without
-        # read permission JFrog answers 404 for an existing file too, and the storage API
-        # never redirects, so the token stays with JFrog.
         run: |
-          # usage: exists <url> [extra curl arguments]; redirects are not followed
-          exists() {
-            local code url="$1"
-            shift
-            code=$(curl -s -o /dev/null -w '%{http_code}' "$@" "${url}") || { echo "::error::Cannot reach ${url}"; exit 1; }
-            case "${code}" in
-              200) return 0 ;;
-              404) return 1 ;;
-              *) echo "::error::HTTP ${code} for ${url}; cannot tell whether the release is published"; exit 1 ;;
-            esac
-          }
-          group_path=ch/sbb/polarion/extensions
-          parent=ch.sbb.polarion.extension.generic
-          app=ch.sbb.polarion.extension.generic.app
-          if exists "https://repo1.maven.org/maven2/${group_path}/${parent}/${PROJECT_VERSION}/${parent}-${PROJECT_VERSION}.pom"; then
-            echo "::notice::generic ${PROJECT_VERSION} is already released on Maven Central; skipping the deploy"
-            exit 0
-          fi
-          storage_url="${DEPLOY_URL%/*}/api/storage/${DEPLOY_URL##*/}"
-          expected=("${parent}/${PROJECT_VERSION}/${parent}-${PROJECT_VERSION}.pom")
-          for suffix in .jar .pom -sources.jar -javadoc.jar -tests.jar; do
-            expected+=("${app}/${PROJECT_VERSION}/${app}-${PROJECT_VERSION}${suffix}")
-          done
-          missing=()
-          for file in "${expected[@]}"; do
-            for path in "${file}" "${file}.asc"; do
-              if ! exists "${storage_url}/${group_path}/${path}" -H "X-JFrog-Art-Api: ${IO_JFROG_SBB_POLARION_TOKEN}"; then
-                missing+=("${path##*/}")
-              fi
-            done
-          done
-          if [ "${#missing[@]}" -eq 0 ]; then
-            echo "::notice::generic ${PROJECT_VERSION} is already published; skipping the deploy"
-            exit 0
-          fi
-          if [ "${#missing[@]}" -lt 12 ]; then
-            echo "::error::generic ${PROJECT_VERSION} is only partly published; missing: ${missing[*]}. Delete this version from the repository and re-run the job."
-            exit 1
-          fi
           mvn --batch-mode -s "${SETTINGS_XML}" clean deploy \
             -DskipTests=true \
             -DdeployAtEnd=true \
             -P gpg-sign \
-            -DaltDeploymentRepository="jfrog_io::${DEPLOY_URL}"
+            -DaltDeploymentRepository=jfrog_io::https://sbb.jfrog.io/artifactory/polarion-opensource-mvn
   # Upload release assets to the corresponding GitHub Release.
   # Generic intentionally does NOT publish to GitHub Packages (releases go to
   # JFrog Artifactory; SNAPSHOTs are not published anywhere) — see CLAUDE.md.
@@ -211,7 +154,7 @@ jobs:
       PROJECT_VERSION: ${{ needs.build.outputs.project_version }}
     steps:
       - name: 📄 Checkout the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
