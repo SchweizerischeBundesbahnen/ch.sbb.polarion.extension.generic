@@ -57,7 +57,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.build.timestamp.format>yyyy-MM-dd HH:mm</maven.build.timestamp.format>
 
-        <polarion.version>2606</polarion.version>
+        <polarion.version>2612EA</polarion.version>
 
         <!-- Maven plugins -->
         <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
@@ -156,12 +156,12 @@
             org.apache.commons.logging
             commons-io
             slf4j.api
-            org.springframework.spring-core
-            org.springframework.spring-web
+            org.springframework.spring.core
+            org.springframework.spring.web
             com.polarion.alm.tracker
             com.polarion.platform.guice
         -->
-        <maven-jar-plugin.Require-Bundle.common>jakarta.servlet-api,com.polarion.alm.ui,jakarta.inject-api,jakarta.annotation-api,jakarta.ws.rs-api,jakarta.xml.bind-api,jakarta.activation-api,org.glassfish.jersey,com.fasterxml.jackson.core,com.fasterxml.jackson.databind,com.fasterxml.jackson.annotations,com.fasterxml.jackson.module.jakarta.xmlbind.annotations,org.apache.commons.logging,commons-io,slf4j.api,org.springframework.spring-core,org.springframework.spring-web,com.polarion.alm.tracker,com.polarion.platform.guice</maven-jar-plugin.Require-Bundle.common>
+        <maven-jar-plugin.Require-Bundle.common>jakarta.servlet-api,com.polarion.alm.ui,jakarta.inject-api,jakarta.annotation-api,jakarta.ws.rs-api,jakarta.xml.bind-api,jakarta.activation-api,org.glassfish.jersey,com.fasterxml.jackson.core,com.fasterxml.jackson.databind,com.fasterxml.jackson.annotations,com.fasterxml.jackson.module.jakarta.xmlbind.annotations,org.apache.commons.logging,commons-io,slf4j.api,org.springframework.spring.core,org.springframework.spring.web,com.polarion.alm.tracker,com.polarion.platform.guice</maven-jar-plugin.Require-Bundle.common>
         <maven-jar-plugin.Require-Bundle.extension/>
         <maven-jar-plugin.Require-Bundle>${maven-jar-plugin.Require-Bundle.common}</maven-jar-plugin.Require-Bundle>
 
@@ -197,23 +197,20 @@
 
              The names follow the rule recorded in CLAUDE.md: a property is `ui.<subject>.<action>`
              and the profile it activates is `ui-<what it does>`, so a flag and its profile read as
-             a pair. Deprecated spellings of the same properties are kept at the end of this block. -->
+             a pair. -->
         <!-- Webapp context that receives a copy of generic.app.jar in its WEB-INF/lib (see the
              maven-dependency-plugin `copy-generic-app-to-ui-webapp` execution). `-app` is the only
              context an extension serves, so the copy lands where something reads it; a wrong value
              here is 350+ KB of dead weight in every jar rather than a build failure. Based on
              web.app.name to match the other WEB-INF/lib paths below, which every extension defines as
              ${maven-jar-plugin.Extension-Context} — keep the two in step if you override either. -->
-        <ui.webapp.name>${generic.app.ui.webapp}</ui.webapp.name>
+        <ui.webapp.name>${web.app.name}-app</ui.webapp.name>
 
-        <ui.sources.root>${vite.sources.root}</ui.sources.root>
-        <ui.destination.root>${vite.destination.root}</ui.destination.root>
-        <!-- Set -DskipJsTests to skip the ui/ Vitest run (and the Playwright install) that otherwise
-             happens in the `test` phase alongside the Java tests. The name breaks the ui.* scheme of
-             this block on purpose: 15 downstream workflows pass it on the command line, and Maven
-             does not warn on an unrecognised -D, so renaming it here would silently start running
-             the suite in the deploy jobs that mean to skip it. -->
-        <skipJsTests>false</skipJsTests>
+        <ui.sources.root>${project.basedir}/ui</ui.sources.root>
+        <ui.destination.root>${project.basedir}/src/main/resources/webapp/${maven-jar-plugin.Extension-Context}-app</ui.destination.root>
+        <!-- Set -Dui.tests.skip to skip the ui/ Vitest run (and the Playwright install) that otherwise
+             happens in the `test` phase alongside the Java tests. -->
+        <ui.tests.skip>false</ui.tests.skip>
         <!-- The npm invocation for the ui/ tests, run as
              `npm ${ui.tests.npmCommand} ${ui.tests.npmExtraArgs}`. Two independent pieces so that
              setting one never clobbers the other:
@@ -234,24 +231,6 @@
              Empty means the browser binary alone. Playwright's own with-deps flag adds its OS
              libraries and needs a Debian/Ubuntu host with apt-get and root. -->
         <ui.playwright.installArgs> </ui.playwright.installArgs>
-
-        <!-- Deprecated spellings, kept so a downstream pom that still reads or sets one keeps
-             working. An unknown property in ${...} resolves to its own literal text instead of
-             failing, so dropping these outright would break such a pom without any error at all.
-             Remove in the next major, moving the three values below back up to the new names.
-
-             The first three hold the value and the new name derives from it, which is what makes an
-             override work from either side: a pom that sets the old name feeds the new one through
-             the reference, and a pom that sets the new name simply replaces its definition here.
-
-             The last two are read-only aliases. Their value belongs to the new name, because
-             ui-tests-run-without-docker overrides ui.tests.npmCommand and a reversed alias would go
-             stale inside that profile. Nothing reads or sets either one downstream. -->
-        <generic.app.ui.webapp>${web.app.name}-app</generic.app.ui.webapp>
-        <vite.sources.root>${project.basedir}/ui</vite.sources.root>
-        <vite.destination.root>${project.basedir}/src/main/resources/webapp/${maven-jar-plugin.Extension-Context}-app</vite.destination.root>
-        <jsTestCommand>${ui.tests.npmCommand}</jsTestCommand>
-        <jsTestExtraArgs>${ui.tests.npmExtraArgs}</jsTestExtraArgs>
     </properties>
 
     <profiles>
@@ -316,8 +295,9 @@
             </build>
         </profile>
 
+        <!-- Sign every artifact with GPG for a release: -P release-sign-artifacts-with-gpg. -->
         <profile>
-            <id>gpg-sign</id>
+            <id>release-sign-artifacts-with-gpg</id>
             <build>
                 <plugins>
                     <plugin>
@@ -420,7 +400,7 @@
                                  that is the full suite (behavior + visual regression) plus the coverage
                                  gate inside the pinned Playwright Docker image, so the screenshots match
                                  their committed references. On a host without Docker use
-                                 -Dui.tests.withoutDocker; to skip it entirely, -DskipJsTests. -->
+                                 -Dui.tests.withoutDocker; to skip it entirely, -Dui.tests.skip. -->
                             <execution>
                                 <id>vite-npm-test</id>
                                 <phase>test</phase>
@@ -429,7 +409,7 @@
                                 </goals>
                                 <configuration>
                                     <arguments>${ui.tests.npmCommand} ${ui.tests.npmExtraArgs}</arguments>
-                                    <skip>${skipJsTests}</skip>
+                                    <skip>${ui.tests.skip}</skip>
                                 </configuration>
                             </execution>
                         </executions>
@@ -556,7 +536,7 @@
                                 </goals>
                                 <configuration>
                                     <arguments>playwright install ${ui.playwright.installArgs} chromium</arguments>
-                                    <skip>${skipJsTests}</skip>
+                                    <skip>${ui.tests.skip}</skip>
                                 </configuration>
                             </execution>
                         </executions>
@@ -574,12 +554,12 @@
                  extension that pulls it gets it demoted out of WEB-INF/lib (and out of Bundle-ClassPath —
                  both driven by includeScope=runtime) without each extension repeating the override; this is
                  a no-op for extensions that don't pull it. The runtime API is supplied by Polarion's OSGi
-                 bundle org.apache.commons.logging_1.2.0, declared in `Require-Bundle.common` above — keep
+                 bundle org.apache.commons.logging_1.3.5, declared in `Require-Bundle.common` above — keep
                  these two in sync: removing org.apache.commons.logging from Require-Bundle would break
                  logging resolution at runtime for every extension relying on this `provided` demotion.
                  The entry carries no version on purpose: it manages only the scope, so each extension keeps
                  the version its dependencies bring. That version is build/test-classpath only and need NOT
-                 match the runtime OSGi bundle 1.2.0, since the artifact is `provided` and never reaches
+                 match the runtime OSGi bundle 1.3.5, since the artifact is `provided` and never reaches
                  WEB-INF/lib. -->
             <dependency>
                 <groupId>commons-logging</groupId>
@@ -673,19 +653,19 @@
         </dependency>
         <dependency>
             <groupId>com.polarion.thirdparty</groupId>
-            <artifactId>com.fasterxml.jackson.core_2.19.0</artifactId>
+            <artifactId>com.fasterxml.jackson.core_2.22.2</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.polarion.thirdparty</groupId>
-            <artifactId>com.fasterxml.jackson.databind_2.19.0</artifactId>
+            <artifactId>com.fasterxml.jackson.databind_2.22.2</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.polarion.thirdparty</groupId>
-            <artifactId>com.fasterxml.jackson.annotations_2.19.0</artifactId>
+            <artifactId>com.fasterxml.jackson.annotations_2.22.0</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
@@ -717,7 +697,7 @@
                     <groupId>com.fasterxml.jackson.core</groupId>
                     <artifactId>jackson-databind</artifactId>
                 </exclusion>
-                <!-- Polarion 2606 ships jakarta.xml.bind-api_4.0.0 and
+                <!-- Polarion 2612 ships jakarta.xml.bind-api_4.0.2 and
                      jakarta.activation-api_2.1.4 as OSGi bundles; resolved at
                      runtime via Require-Bundle. The transitive activation-api
                      2.1.x jar contains a "javax.activation.debug" string
@@ -807,7 +787,7 @@
 
         <dependency>
             <groupId>com.polarion.thirdparty</groupId>
-            <artifactId>slf4j.api_1.7.36</artifactId>
+            <artifactId>slf4j.api_2.0.18</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
@@ -828,20 +808,20 @@
 
         <dependency>
             <groupId>com.polarion.thirdparty</groupId>
-            <artifactId>org.glassfish.jaxb-core_4.0.1</artifactId>
+            <artifactId>org.glassfish.jaxb.core_4.0.5</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
 
         <dependency>
             <groupId>com.polarion.thirdparty</groupId>
-            <artifactId>org.springframework.spring-web_6.2.14</artifactId>
+            <artifactId>org.springframework.spring.web_6.2.19</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.polarion.thirdparty</groupId>
-            <artifactId>org.springframework.spring-core_6.2.14</artifactId>
+            <artifactId>org.springframework.spring.core_6.2.19</artifactId>
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
@@ -854,6 +834,35 @@
         </dependency>
 
         <!-- Test dependencies -->
+        <!-- In Polarion 2612 a transaction calls GuicePlatform.tryInjectMembers, and the static initializer of
+             GuicePlatform creates an EclipseHiveMindPlatform. A unit test that runs a transaction therefore fails
+             with NoClassDefFoundError unless the Guice and HiveMind classes are on the test classpath. Polarion
+             supplies them at runtime; the Guice jar is nested in the com.polarion.platform.guice bundle.
+             subterra-uniform-persistence holds UnknownObjectException, which ModuleUtils needs to load. -->
+        <dependency>
+            <groupId>com.polarion.platform.guice</groupId>
+            <artifactId>guice_7.0.0</artifactId>
+            <version>${polarion.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.polarion.platform.hivemind</groupId>
+            <artifactId>platform-hivemind</artifactId>
+            <version>${polarion.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.hivemind</groupId>
+            <artifactId>hivemind-1.1.1</artifactId>
+            <version>${polarion.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.polarion.subterra.persistence</groupId>
+            <artifactId>subterra-uniform-persistence</artifactId>
+            <version>${polarion.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>

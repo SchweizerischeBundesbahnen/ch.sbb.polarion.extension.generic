@@ -186,7 +186,7 @@ This ensures consistent JSON formatting with proper key ordering (openapi, info,
 
 #### Publishing to Maven Central
 
-Generic publishes to the public JFrog repository and no longer provides a `central-publishing` profile. An extension that publishes to Maven Central declares the plugin in its own POM. With the profile id kept, `mvn -P gpg-sign,central-publishing deploy` works as before; `gpg-sign`, the sources JAR and the javadoc JAR still come from generic:
+Generic publishes to the public JFrog repository and no longer provides a `central-publishing` profile. An extension that publishes to Maven Central declares the plugin in its own POM. With the profile id below, `mvn -P release-sign-artifacts-with-gpg,central-publishing deploy` publishes a signed release; `release-sign-artifacts-with-gpg`, the sources JAR and the javadoc JAR come from generic:
 
 ```xml
 <profiles>
@@ -259,7 +259,7 @@ The following entries are **managed by the parent POM** via `<manifestEntries>` 
 | `Import-Package` | `maven-jar-plugin.Import-Package` + `maven-jar-plugin.Import-Package.required` | `org.osgi.framework` plus the always-appended `jakarta.annotation` pin |
 
 Common `Require-Bundle` bundles defined in the parent POM (`maven-jar-plugin.Require-Bundle.common`):
-`com.polarion.portal.tomcat`, `com.polarion.alm.ui`, `javax.inject`, `javax.annotation-api`, `org.glassfish.jersey`, `com.fasterxml.jackson.core`, `com.fasterxml.jackson.databind`, `com.fasterxml.jackson.annotations`, `com.fasterxml.jackson.module.jaxb.annotations`, `org.apache.commons.logging`, `slf4j.api`, `org.springframework.spring-core`, `org.springframework.spring-web`, `com.polarion.alm.tracker`, `com.polarion.platform.guice`
+`jakarta.servlet-api`, `com.polarion.alm.ui`, `jakarta.inject-api`, `jakarta.annotation-api`, `jakarta.ws.rs-api`, `jakarta.xml.bind-api`, `jakarta.activation-api`, `org.glassfish.jersey`, `com.fasterxml.jackson.core`, `com.fasterxml.jackson.databind`, `com.fasterxml.jackson.annotations`, `com.fasterxml.jackson.module.jakarta.xmlbind.annotations`, `org.apache.commons.logging`, `commons-io`, `slf4j.api`, `org.springframework.spring.core`, `org.springframework.spring.web`, `com.polarion.alm.tracker`, `com.polarion.platform.guice`
 
 To add extension-specific bundles, set `maven-jar-plugin.Require-Bundle.extension` and override `maven-jar-plugin.Require-Bundle` in the extension's `pom.xml`:
 
