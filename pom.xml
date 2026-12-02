@@ -208,12 +208,9 @@
 
         <ui.sources.root>${vite.sources.root}</ui.sources.root>
         <ui.destination.root>${vite.destination.root}</ui.destination.root>
-        <!-- Set -DskipJsTests to skip the ui/ Vitest run (and the Playwright install) that otherwise
-             happens in the `test` phase alongside the Java tests. The name breaks the ui.* scheme of
-             this block on purpose: 15 downstream workflows pass it on the command line, and Maven
-             does not warn on an unrecognised -D, so renaming it here would silently start running
-             the suite in the deploy jobs that mean to skip it. -->
-        <skipJsTests>false</skipJsTests>
+        <!-- Set -Dui.tests.skip to skip the ui/ Vitest run (and the Playwright install) that otherwise
+             happens in the `test` phase alongside the Java tests. -->
+        <ui.tests.skip>false</ui.tests.skip>
         <!-- The npm invocation for the ui/ tests, run as
              `npm ${ui.tests.npmCommand} ${ui.tests.npmExtraArgs}`. Two independent pieces so that
              setting one never clobbers the other:
@@ -421,7 +418,7 @@
                                  that is the full suite (behavior + visual regression) plus the coverage
                                  gate inside the pinned Playwright Docker image, so the screenshots match
                                  their committed references. On a host without Docker use
-                                 -Dui.tests.withoutDocker; to skip it entirely, -DskipJsTests. -->
+                                 -Dui.tests.withoutDocker; to skip it entirely, -Dui.tests.skip. -->
                             <execution>
                                 <id>vite-npm-test</id>
                                 <phase>test</phase>
@@ -430,7 +427,7 @@
                                 </goals>
                                 <configuration>
                                     <arguments>${ui.tests.npmCommand} ${ui.tests.npmExtraArgs}</arguments>
-                                    <skip>${skipJsTests}</skip>
+                                    <skip>${ui.tests.skip}</skip>
                                 </configuration>
                             </execution>
                         </executions>
@@ -557,7 +554,7 @@
                                 </goals>
                                 <configuration>
                                     <arguments>playwright install ${ui.playwright.installArgs} chromium</arguments>
-                                    <skip>${skipJsTests}</skip>
+                                    <skip>${ui.tests.skip}</skip>
                                 </configuration>
                             </execution>
                         </executions>
