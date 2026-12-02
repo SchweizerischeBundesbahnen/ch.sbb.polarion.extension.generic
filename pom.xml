@@ -197,17 +197,17 @@
 
              The names follow the rule recorded in CLAUDE.md: a property is `ui.<subject>.<action>`
              and the profile it activates is `ui-<what it does>`, so a flag and its profile read as
-             a pair. Deprecated spellings of the same properties are kept at the end of this block. -->
+             a pair. -->
         <!-- Webapp context that receives a copy of generic.app.jar in its WEB-INF/lib (see the
              maven-dependency-plugin `copy-generic-app-to-ui-webapp` execution). `-app` is the only
              context an extension serves, so the copy lands where something reads it; a wrong value
              here is 350+ KB of dead weight in every jar rather than a build failure. Based on
              web.app.name to match the other WEB-INF/lib paths below, which every extension defines as
              ${maven-jar-plugin.Extension-Context} — keep the two in step if you override either. -->
-        <ui.webapp.name>${generic.app.ui.webapp}</ui.webapp.name>
+        <ui.webapp.name>${web.app.name}-app</ui.webapp.name>
 
-        <ui.sources.root>${vite.sources.root}</ui.sources.root>
-        <ui.destination.root>${vite.destination.root}</ui.destination.root>
+        <ui.sources.root>${project.basedir}/ui</ui.sources.root>
+        <ui.destination.root>${project.basedir}/src/main/resources/webapp/${maven-jar-plugin.Extension-Context}-app</ui.destination.root>
         <!-- Set -Dui.tests.skip to skip the ui/ Vitest run (and the Playwright install) that otherwise
              happens in the `test` phase alongside the Java tests. -->
         <ui.tests.skip>false</ui.tests.skip>
@@ -231,24 +231,6 @@
              Empty means the browser binary alone. Playwright's own with-deps flag adds its OS
              libraries and needs a Debian/Ubuntu host with apt-get and root. -->
         <ui.playwright.installArgs> </ui.playwright.installArgs>
-
-        <!-- Deprecated spellings, kept so a downstream pom that still reads or sets one keeps
-             working. An unknown property in ${...} resolves to its own literal text instead of
-             failing, so dropping these outright would break such a pom without any error at all.
-             Remove in the next major, moving the three values below back up to the new names.
-
-             The first three hold the value and the new name derives from it, which is what makes an
-             override work from either side: a pom that sets the old name feeds the new one through
-             the reference, and a pom that sets the new name simply replaces its definition here.
-
-             The last two are read-only aliases. Their value belongs to the new name, because
-             ui-tests-run-without-docker overrides ui.tests.npmCommand and a reversed alias would go
-             stale inside that profile. Nothing reads or sets either one downstream. -->
-        <generic.app.ui.webapp>${web.app.name}-app</generic.app.ui.webapp>
-        <vite.sources.root>${project.basedir}/ui</vite.sources.root>
-        <vite.destination.root>${project.basedir}/src/main/resources/webapp/${maven-jar-plugin.Extension-Context}-app</vite.destination.root>
-        <jsTestCommand>${ui.tests.npmCommand}</jsTestCommand>
-        <jsTestExtraArgs>${ui.tests.npmExtraArgs}</jsTestExtraArgs>
     </properties>
 
     <profiles>
