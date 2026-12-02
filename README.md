@@ -186,7 +186,7 @@ This ensures consistent JSON formatting with proper key ordering (openapi, info,
 
 #### Publishing to Maven Central
 
-Generic publishes to the public JFrog repository and no longer provides a `central-publishing` profile. An extension that publishes to Maven Central declares the plugin in its own POM. With the profile id kept, `mvn -P gpg-sign,central-publishing deploy` works as before; `gpg-sign`, the sources JAR and the javadoc JAR still come from generic:
+Generic publishes to the public JFrog repository and no longer provides a `central-publishing` profile. An extension that publishes to Maven Central declares the plugin in its own POM. With the profile id below, `mvn -P release-sign-artifacts-with-gpg,central-publishing deploy` publishes a signed release; `release-sign-artifacts-with-gpg`, the sources JAR and the javadoc JAR come from generic:
 
 ```xml
 <profiles>

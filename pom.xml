@@ -316,8 +316,9 @@
             </build>
         </profile>
 
+        <!-- Sign every artifact with GPG for a release: -P release-sign-artifacts-with-gpg. -->
         <profile>
-            <id>gpg-sign</id>
+            <id>release-sign-artifacts-with-gpg</id>
             <build>
                 <plugins>
                     <plugin>
