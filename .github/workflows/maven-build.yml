@@ -87,16 +87,6 @@ jobs:
       - name: 📋 Analyze dependencies
         run: mvn --batch-mode -s "${SETTINGS_XML}" dependency:analyze
         continue-on-error: false
-      - name: 📦 Upload build artifacts
-        # needed for uploads to GitHub Releases
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: maven-artifacts
-          path: |
-            app/target/*.jar
-            app/target/*.pom
-          retention-days: 1
-          if-no-files-found: error
   # Deploy releases from main and LTS branches (release-v*) to the public JFrog
   # repository sbb.jfrog.io/artifactory/polarion-opensource-mvn (anonymous read).
   # Deploys every module (parent POM; app JAR with its sources, javadoc and tests JARs), GPG-signed.
@@ -112,6 +102,7 @@ jobs:
       IO_JFROG_SBB_POLARION_TOKEN: ${{ secrets.IO_JFROG_SBB_POLARION_TOKEN }}
       COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE }}
       GITHUB_TOKEN: ${{ github.token }}  # Providing this prevents reaching the GitHub request limits
+      PROJECT_VERSION: ${{ needs.build.outputs.project_version }}
     steps:
       - name: 📄 Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -134,12 +125,24 @@ jobs:
             -DskipTests=true \
             -DdeployAtEnd=true \
             -P gpg-sign
+      - name: 📤 Keep the deployed JARs for the GitHub Release
+        # The Release gets the same bytes as JFrog: the build job compiles separately,
+        # and Bundle-Build-Timestamp differs between the two builds.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-assets
+          path: |
+            app/target/*-${{ env.PROJECT_VERSION }}.jar
+            app/target/*-${{ env.PROJECT_VERSION }}-tests.jar
+          retention-days: 1
+          if-no-files-found: error
   # Upload release assets to the corresponding GitHub Release.
   # Generic intentionally does NOT publish to GitHub Packages (releases go to
   # JFrog Artifactory; SNAPSHOTs are not published anywhere) — see CLAUDE.md.
   # Runs only on actual release builds; non-release pushes skip this job entirely.
+  # Uploads the JARs that deploy-jfrog-io deployed, so both places carry the same bytes.
   upload-release-assets:
-    needs: build
+    needs: [build, deploy-jfrog-io]
     if: ${{ needs.build.outputs.is_release == 'true' }}
     runs-on: ubuntu-latest
     permissions:
@@ -153,11 +156,11 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-      - name: 📥 Download build artifacts
-        # The artifacts are generated in the 'build' step
+      - name: 📥 Download the deployed JARs
+        # The artifacts are generated in the 'deploy-jfrog-io' job
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
-          name: maven-artifacts
+          name: release-assets
           path: app/target/
       - name: 📦 Upload assets to GitHub Release
         run: |-
