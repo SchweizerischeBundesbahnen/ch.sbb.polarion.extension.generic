@@ -1,5 +1,12 @@
 # Changelog
 
+## [16.6.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v16.5.0...v16.6.0) (2026-12-02)
+
+
+### Features
+
+* **ci:** release to the public JFrog repository instead of Maven Central ([#770](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/770)) ([b99b533](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/b99b533055e490b1754eae5d71c2cff8505f273e))
+
 ## [16.5.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v16.4.0...v16.5.0) (2026-12-01)
 
 
