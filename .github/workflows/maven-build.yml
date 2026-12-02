@@ -135,7 +135,12 @@ jobs:
           gpg-private-key: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PRIVATE_KEY }}
       - name: 📦 Deploy to JFrog Artifactory
         # The parent POM goes first: the app POM cannot be resolved without it.
+        # Every file is checked before the first upload, so a missing artifact uploads nothing.
         run: |
+          app="app/target/ch.sbb.polarion.extension.generic.app-${PROJECT_VERSION}"
+          for f in "${app}.jar" "${app}-sources.jar" "${app}-javadoc.jar" "${app}-tests.jar"; do
+            [ -f "${f}" ] || { echo "::error::Missing build artifact ${f}"; exit 1; }
+          done
           url=$(mvn --batch-mode -s "${SETTINGS_XML}" help:evaluate \
             -Dexpression=project.distributionManagement.repository.url -q -DforceStdout)
           mvn --batch-mode -s "${SETTINGS_XML}" gpg:sign-and-deploy-file \
@@ -147,10 +152,10 @@ jobs:
             -DrepositoryId=jfrog_io \
             -Durl="${url}" \
             -DpomFile=app/pom.xml \
-            -Dfile="app/target/ch.sbb.polarion.extension.generic.app-${PROJECT_VERSION}.jar" \
-            -Dsources="app/target/ch.sbb.polarion.extension.generic.app-${PROJECT_VERSION}-sources.jar" \
-            -Djavadoc="app/target/ch.sbb.polarion.extension.generic.app-${PROJECT_VERSION}-javadoc.jar" \
-            -Dfiles="app/target/ch.sbb.polarion.extension.generic.app-${PROJECT_VERSION}-tests.jar" \
+            -Dfile="${app}.jar" \
+            -Dsources="${app}-sources.jar" \
+            -Djavadoc="${app}-javadoc.jar" \
+            -Dfiles="${app}-tests.jar" \
             -Dclassifiers=tests \
             -Dtypes=jar
   # Upload release assets to the corresponding GitHub Release.
