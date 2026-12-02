@@ -166,9 +166,6 @@
         <maven-jar-plugin.Require-Bundle.extension/>
         <maven-jar-plugin.Require-Bundle>${maven-jar-plugin.Require-Bundle.common}</maven-jar-plugin.Require-Bundle>
 
-        <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
-        <central-publishing-maven-plugin.autoPublish>true</central-publishing-maven-plugin.autoPublish>
-
         <markdown2html-maven-plugin.version>1.8.0</markdown2html-maven-plugin.version>
         <markdown2html-maven-plugin.inputFile>${project.basedir}/README.md</markdown2html-maven-plugin.inputFile>
         <!-- The property name is historical: it predates the React apps and is kept so downstream poms
@@ -327,18 +324,6 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-
-        <profile>
-            <id>central-publishing</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.sonatype.central</groupId>
-                        <artifactId>central-publishing-maven-plugin</artifactId>
                     </plugin>
                 </plugins>
             </build>
@@ -593,8 +578,8 @@
                  bundle org.apache.commons.logging_1.2.0, declared in `Require-Bundle.common` above — keep
                  these two in sync: removing org.apache.commons.logging from Require-Bundle would break
                  logging resolution at runtime for every extension relying on this `provided` demotion.
-                 The version here is required only to satisfy Sonatype Central's POM validation (every
-                 dependencyManagement entry must carry a version) and is build/test-classpath only — it
+                 The version here is required because Maven rejects a dependencyManagement entry without
+                 one, and it is build/test-classpath only — it
                  need NOT match the runtime OSGi bundle 1.2.0, since the artifact is `provided` and never
                  reaches WEB-INF/lib; renovate keeps it on the latest commons-logging release. -->
             <dependency>
@@ -1334,18 +1319,6 @@
                             </configuration>
                         </execution>
                     </executions>
-                </plugin>
-
-                <plugin>
-                    <groupId>org.sonatype.central</groupId>
-                    <artifactId>central-publishing-maven-plugin</artifactId>
-                    <version>${central-publishing-maven-plugin.version}</version>
-                    <extensions>true</extensions>
-                    <configuration>
-                        <publishingServerId>sonatype-central</publishingServerId>
-                        <autoPublish>${central-publishing-maven-plugin.autoPublish}</autoPublish>
-                        <waitUntil>published</waitUntil>
-                    </configuration>
                 </plugin>
 
                 <plugin>

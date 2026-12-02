@@ -101,8 +101,7 @@ jobs:
   # Deploy releases from main and LTS branches (release-v*) to the public JFrog
   # repository sbb.jfrog.io/artifactory/polarion-opensource-mvn (anonymous read).
   # Deploys every module (parent POM; app JAR with its sources, javadoc and tests JARs), GPG-signed.
-  # The target comes from distributionManagement in the POM. The central-publishing
-  # profile stays: extensions still on the old template use it for their own deploy.
+  # The target comes from distributionManagement in the POM.
   # See RELEASE.md for LTS branch documentation
   deploy-jfrog-io:
     needs: build
