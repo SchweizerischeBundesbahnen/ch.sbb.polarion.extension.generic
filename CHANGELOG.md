@@ -1,5 +1,25 @@
 # Changelog
 
+## [17.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v16.6.0...v17.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* the profile gpg-sign is now release-sign-artifacts-with-gpg. Pass -P release-sign-artifacts-with-gpg instead of -P gpg-sign.
+* extensions build against Polarion 2612 and no longer run on 2606. 2606 stays on a release-v* branch.
+* generic no longer provides the central-publishing profile, and its distributionManagement points at the public JFrog repository. An extension that publishes to Maven Central declares central-publishing-maven-plugin in its own POM (see the README). Extensions resolve generic from
+
+### Features
+
+* build against Polarion 2612 ([#779](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/779)) ([4408de5](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/4408de533d09699eec32123c4df0bdcb2cc4f18a)), closes [#775](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/775)
+* build against Polarion 2612 ([#786](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/786)) ([0b70612](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/0b7061212e379eca461bf7f4c486925e2f3428af)), closes [#775](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/775)
+* rename the release profile and skipJsTests ([#784](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/784)) ([9bd943d](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/9bd943d48b01b599e6abd8633a7a9f02f6e40065)), closes [#682](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/682)
+
+
+### Build System
+
+* clean up the POM after the move to JFrog ([#778](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/778)) ([39ffb4e](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/39ffb4e6c8e11fd643a0426690a69d56bcde2c37)), closes [#777](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/777)
+
 ## [16.6.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v16.5.0...v16.6.0) (2026-12-02)
 
 
