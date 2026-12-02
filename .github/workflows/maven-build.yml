@@ -16,7 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: read
     outputs:
       project_version: ${{ steps.project_metadata.outputs.version }}
       is_release: ${{ steps.project_metadata.outputs.is_release }}
@@ -101,8 +100,7 @@ jobs:
   # Deploy releases from main and LTS branches (release-v*) to the public JFrog
   # repository sbb.jfrog.io/artifactory/polarion-opensource-mvn (anonymous read).
   # Deploys every module (parent POM; app JAR with its sources, javadoc and tests JARs), GPG-signed.
-  # The central-publishing profile and the Sonatype distributionManagement stay in
-  # the POM: extensions still on the old template inherit them for their own deploy.
+  # The target comes from distributionManagement in the POM.
   # See RELEASE.md for LTS branch documentation
   deploy-jfrog-io:
     needs: build
@@ -110,7 +108,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: read
     env:
       IO_JFROG_SBB_POLARION_TOKEN: ${{ secrets.IO_JFROG_SBB_POLARION_TOKEN }}
       COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE: ${{ secrets.COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE }}
@@ -136,8 +133,7 @@ jobs:
           mvn --batch-mode -s "${SETTINGS_XML}" clean deploy \
             -DskipTests=true \
             -DdeployAtEnd=true \
-            -P gpg-sign \
-            -DaltDeploymentRepository=jfrog_io::https://sbb.jfrog.io/artifactory/polarion-opensource-mvn
+            -P gpg-sign
   # Upload release assets to the corresponding GitHub Release.
   # Generic intentionally does NOT publish to GitHub Packages (releases go to
   # JFrog Artifactory; SNAPSHOTs are not published anywhere) — see CLAUDE.md.
@@ -150,7 +146,6 @@ jobs:
       contents: write
     env:
       GITHUB_TOKEN: ${{ github.token }}
-      GITHUB_REPO_NAME: ${{ github.repository }}
       PROJECT_VERSION: ${{ needs.build.outputs.project_version }}
     steps:
       - name: 📄 Checkout the repository
