@@ -19,12 +19,6 @@
             </repositories>
             <pluginRepositories/>
         </profile>
-        <profile>
-            <id>deploy-github-packages</id>
-            <properties>
-                <altDeploymentRepository>github::https://maven.pkg.github.com/${env.GITHUB_REPO_NAME}</altDeploymentRepository>
-            </properties>
-        </profile>
     </profiles>
     <servers>
         <server>
@@ -37,11 +31,6 @@
                     </property>
                 </httpHeaders>
             </configuration>
-        </server>
-        <server>
-            <id>github</id>
-            <username>${env.GITHUB_ACTOR}</username>
-            <password>${env.GITHUB_TOKEN}</password>
         </server>
         <server>
             <id>gpg.passphrase</id>
