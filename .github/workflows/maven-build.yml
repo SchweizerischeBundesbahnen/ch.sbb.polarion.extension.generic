@@ -161,10 +161,11 @@ jobs:
   # Upload release assets to the corresponding GitHub Release.
   # Generic intentionally does NOT publish to GitHub Packages (releases go to
   # JFrog Artifactory; SNAPSHOTs are not published anywhere) — see CLAUDE.md.
-  # Runs only on actual release builds; non-release pushes skip this job entirely.
+  # Runs only for release versions built on main and release-v*. A branch cut from the release
+  # commit (Renovate) carries the release version too and must not overwrite the assets.
   upload-release-assets:
     needs: build
-    if: ${{ needs.build.outputs.is_release == 'true' }}
+    if: ${{ needs.build.outputs.is_release == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
