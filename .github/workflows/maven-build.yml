@@ -133,7 +133,7 @@ jobs:
           mvn --batch-mode -s "${SETTINGS_XML}" clean deploy \
             -DskipTests=true \
             -DdeployAtEnd=true \
-            -P gpg-sign
+            -P release-sign-artifacts-with-gpg
   # Upload release assets to the corresponding GitHub Release.
   # Generic intentionally does NOT publish to GitHub Packages (releases go to
   # JFrog Artifactory; SNAPSHOTs are not published anywhere) — see CLAUDE.md.
