@@ -57,6 +57,17 @@ Maven's `pom.xml` should contain following content:
 </parent>
 ```
 
+* Reference to the public JFrog repository, which serves the releases of generic. Maven reads it for the parent POM as well, so no `settings.xml` entry is needed:
+
+```xml
+<repositories>
+    <repository>
+        <id>polarion-opensource</id>
+        <url>https://sbb.jfrog.io/artifactory/polarion-opensource-mvn</url>
+    </repository>
+</repositories>
+```
+
 * Specify extension context, automatic module name, discover base package, web application name and extension-specific `Require-Bundle` entries in POM's properties:
 
 ```xml
@@ -172,6 +183,35 @@ To automatically format `docs/openapi.json` using pre-commit hooks, add the foll
 The `process-classes` phase runs right after `compile` phase where `swagger-maven-plugin` generates the file.
 
 This ensures consistent JSON formatting with proper key ordering (openapi, info, servers, paths, components) and line endings across all extensions.
+
+#### Publishing to Maven Central
+
+Generic publishes to the public JFrog repository and no longer provides a `central-publishing` profile. An extension that publishes to Maven Central declares the plugin in its own POM. With the profile id kept, `mvn -P gpg-sign,central-publishing deploy` works as before; `gpg-sign`, the sources JAR and the javadoc JAR still come from generic:
+
+```xml
+<profiles>
+    <profile>
+        <id>central-publishing</id>
+        <build>
+            <plugins>
+                <plugin>
+                    <groupId>org.sonatype.central</groupId>
+                    <artifactId>central-publishing-maven-plugin</artifactId>
+                    <version><!-- version goes here --></version>
+                    <extensions>true</extensions>
+                    <configuration>
+                        <publishingServerId>sonatype-central</publishingServerId>
+                        <autoPublish>true</autoPublish>
+                        <waitUntil>published</waitUntil>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </build>
+    </profile>
+</profiles>
+```
+
+The plugin replaces the deploy step, so the `distributionManagement` inherited from generic is not used.
 
 #### Polarion compatibility check
 
