@@ -101,8 +101,8 @@ jobs:
   # Deploy releases from main and LTS branches (release-v*) to the public JFrog
   # repository sbb.jfrog.io/artifactory/polarion-opensource-mvn (anonymous read).
   # Deploys every module (parent POM; app JAR with its sources, javadoc and tests JARs), GPG-signed.
-  # The central-publishing profile and the Sonatype distributionManagement stay in
-  # the POM: extensions still on the old template inherit them for their own deploy.
+  # The target comes from distributionManagement in the POM. The central-publishing
+  # profile stays: extensions still on the old template use it for their own deploy.
   # See RELEASE.md for LTS branch documentation
   deploy-jfrog-io:
     needs: build
@@ -136,8 +136,7 @@ jobs:
           mvn --batch-mode -s "${SETTINGS_XML}" clean deploy \
             -DskipTests=true \
             -DdeployAtEnd=true \
-            -P gpg-sign \
-            -DaltDeploymentRepository=jfrog_io::https://sbb.jfrog.io/artifactory/polarion-opensource-mvn
+            -P gpg-sign
   # Upload release assets to the corresponding GitHub Release.
   # Generic intentionally does NOT publish to GitHub Packages (releases go to
   # JFrog Artifactory; SNAPSHOTs are not published anywhere) — see CLAUDE.md.

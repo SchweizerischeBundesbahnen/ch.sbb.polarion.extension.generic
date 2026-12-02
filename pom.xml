@@ -38,14 +38,15 @@
         <url>https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues</url>
     </issueManagement>
 
+    <!-- Public JFrog repository, readable without authentication. The id matches the server in .mvn/settings.xml. -->
     <distributionManagement>
         <snapshotRepository>
-            <id>sonatype-central</id>
-            <url>https://central.sonatype.com/</url>
+            <id>jfrog_io</id>
+            <url>https://sbb.jfrog.io/artifactory/polarion-opensource-mvn</url>
         </snapshotRepository>
         <repository>
-            <id>sonatype-central</id>
-            <url>https://central.sonatype.com/</url>
+            <id>jfrog_io</id>
+            <url>https://sbb.jfrog.io/artifactory/polarion-opensource-mvn</url>
         </repository>
     </distributionManagement>
 
