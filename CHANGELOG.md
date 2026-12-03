@@ -1,5 +1,15 @@
 # Changelog
 
+## [17.0.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v17.0.0...v17.0.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** update mockito monorepo to v5.25.0 ([#790](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/790)) ([7c9111c](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/7c9111c44b9a6343db1c07dc6693788a1f5f3c5a))
+* manage the commons-logging version of Polarion ([5e1c16b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/5e1c16bc4a65ba96d262b64d4c4b2261e55b3f54)), closes [#792](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/792)
+* manage the commons-logging version of Polarion 2612 ([#793](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/793)) ([5e1c16b](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/5e1c16bc4a65ba96d262b64d4c4b2261e55b3f54))
+* upload release assets only from main and release-v* ([#789](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/789)) ([6b60de7](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/6b60de74057aba951443e8d759d9f73206f61feb)), closes [#788](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/788)
+
 ## [17.0.0](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v16.6.0...v17.0.0) (2026-12-02)
 
 
