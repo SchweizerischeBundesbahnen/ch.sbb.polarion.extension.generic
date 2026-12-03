@@ -8,6 +8,11 @@
       "description": "ClassGraph 5 rewrites the API, and ClassGraph 6 requires Java 25. Polarion 2606 runs on Java 21, so stay on 4.x.",
       "matchPackageNames": ["io.github.classgraph:classgraph"],
       "allowedVersions": "<5"
+    },
+    {
+      "description": "commons-logging is provided by the bundle org.apache.commons.logging of Polarion. The managed version follows that bundle, not commons-logging releases.",
+      "matchPackageNames": ["commons-logging:commons-logging"],
+      "enabled": false
     }
   ]
 }
