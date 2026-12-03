@@ -108,6 +108,8 @@
         <org.osgi.framework.version>1.10.0</org.osgi.framework.version>
         <swagger.version>2.2.56</swagger.version>
         <jakarta.ws.rs-api.version>3.1.0</jakarta.ws.rs-api.version>
+        <!-- The version of the bundle org.apache.commons.logging in Polarion, see dependencyManagement. -->
+        <commons-logging.version>1.3.5</commons-logging.version>
 
         <!-- Manifest entries -->
         <maven-jar-plugin.Manifest-Version>1.0</maven-jar-plugin.Manifest-Version>
@@ -557,13 +559,14 @@
                  bundle org.apache.commons.logging_1.3.5, declared in `Require-Bundle.common` above — keep
                  these two in sync: removing org.apache.commons.logging from Require-Bundle would break
                  logging resolution at runtime for every extension relying on this `provided` demotion.
-                 The entry carries no version on purpose: it manages only the scope, so each extension keeps
-                 the version its dependencies bring. That version is build/test-classpath only and need NOT
-                 match the runtime OSGi bundle 1.3.5, since the artifact is `provided` and never reaches
-                 WEB-INF/lib. -->
+                 The entry carries the version of that bundle, so extensions build against what runs. Sonatype
+                 Central also rejects an inheriting POM whose dependencyManagement entry has no version, and
+                 some extensions still publish there. Renovate leaves the version alone: it follows Polarion,
+                 not commons-logging releases. -->
             <dependency>
                 <groupId>commons-logging</groupId>
                 <artifactId>commons-logging</artifactId>
+                <version>${commons-logging.version}</version>
                 <scope>provided</scope>
             </dependency>
         </dependencies>
