@@ -1,10 +1,30 @@
 ---
 rules:
-  # These secrets are passed as required step inputs (with:) to third-party actions
-  # (claude-code-action, actions/setup-java) and cannot be moved to env: blocks.
-  # Fork-PR workflows are additionally protected by GitHub's approval requirement.
+  # secrets-outside-env reports a secret read in env: or with: of a job without an
+  # environment: key, but not a secret passed to a reusable workflow through secrets:.
+  # Read that way, a name allowed below is not reported in any job of any workflow
+  # file; any other name is. The build and deploy-jfrog-io jobs of maven-build.yml
+  # read these four organization secrets without an environment. This is deliberate
+  # (#201). Environment secrets are set per repository, so each repository generated
+  # from this template would need an environment holding its own copy of each secret,
+  # where this repository reads one organization copy and the generated repositories
+  # examined see the organization secrets and hold no repository secrets. That is the
+  # only reason for deploy-jfrog-io, which reads the JFrog token, the GPG passphrase
+  # and the GPG private key; it runs only on main and release-v*, so a deployment-branch
+  # policy would not block it. The build job has a further reason: it reads its two
+  # tokens on a push to any branch, on a pull request to main or release-v*, and on a
+  # manual run, which such a policy would block. Remove a name once every job that
+  # reads it in env: or with: declares an environment holding it. Moving a reference
+  # between env: and with: does not satisfy the audit. The audit reports under
+  # --persona=auditor, not by default; neither .pre-commit-config.yaml nor any workflow
+  # file in this repository passes a persona, so the entry is inert in those runs.
   secrets-outside-env:
-    ignore: [claude-code-review.yml, maven-build.yml]
+    config:
+      allow:
+        - IO_JFROG_SBB_POLARION_TOKEN
+        - SONAR_TOKEN
+        - COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PASSPHRASE
+        - COM_SONATYPE_CENTRAL_POLARION_OPENSOURCE_GPG_PRIVATE_KEY
   # Reusable workflows from our own org — tracking @main intentionally.
   unpinned-uses:
     config:
