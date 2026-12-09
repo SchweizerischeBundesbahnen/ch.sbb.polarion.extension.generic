@@ -16,6 +16,9 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.security.auth.Subject;
+import java.lang.management.LockInfo;
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadInfo;
 import java.security.PrivilegedAction;
 import java.util.Arrays;
 import java.util.ConcurrentModificationException;
@@ -28,6 +31,7 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.BiConsumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -1081,10 +1085,15 @@ class AsyncJobsServiceTest {
         synchronized (interruptRegistry) {
             secondRequestThread.start();
             long until = System.currentTimeMillis() + 5000;
-            while (secondRequestThread.getState() != Thread.State.BLOCKED && System.currentTimeMillis() < until) {
-                Thread.onSpinWait();
+            // a start which failed before it reached the registry ends the thread: there is nothing to wait for then
+            while (secondRequestThread.isAlive() && !isBlockedOn(secondRequestThread, interruptRegistry)
+                    && System.currentTimeMillis() < until) {
+                LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(1));
             }
-            assertThat(secondRequestThread.getState()).isEqualTo(Thread.State.BLOCKED);
+            assertThat(isBlockedOn(secondRequestThread, interruptRegistry))
+                    .as("second start waits for the registry, its thread is %s, its failure is %s",
+                            secondRequestThread.getState(), secondStart.get())
+                    .isTrue();
 
             releaseFirstJob.countDown();
             awaitDone(interruptRegistry, firstJobId);
@@ -1166,6 +1175,21 @@ class AsyncJobsServiceTest {
      */
     private static void blockUntilInterrupted() throws InterruptedException {
         assertThat(new CountDownLatch(1).await(10, TimeUnit.SECONDS)).as("interrupted before this").isFalse();
+    }
+
+    /**
+     * Whether the thread waits for the monitor of the given object, and not for any other one: on its way a thread is
+     * also blocked for a moment by locks it only passes, such as the one of the class loader, and its state alone
+     * does not tell them apart.
+     */
+    private static boolean isBlockedOn(Thread thread, Object monitor) {
+        ThreadInfo threadInfo = ManagementFactory.getThreadMXBean().getThreadInfo(thread.threadId());
+        if (threadInfo == null || threadInfo.getThreadState() != Thread.State.BLOCKED) {
+            return false;
+        }
+        LockInfo lock = threadInfo.getLockInfo();
+        return lock != null && lock.getIdentityHashCode() == System.identityHashCode(monitor)
+                && lock.getClassName().equals(monitor.getClass().getName());
     }
 
     private static void awaitQuietly(CountDownLatch latch) {
