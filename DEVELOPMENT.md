@@ -157,6 +157,8 @@ For debugging the extension in a running Polarion instance:
 
 This project uses GitHub Actions for CI/CD, and SonarCloud for code quality analysis.
 
+The [`Polarion Semgrep`](.github/workflows/polarion-semgrep.yml) workflow scans the code with the organisation's Polarion-specific Semgrep rules on every push and pull request to `main` and `release-v*`, and weekly. Its alerts appear in Code Scanning under the category `polarion-semgrep`, separate from the CodeQL ones. The check is non-blocking by default: making it a required status check is a decision for each repository, to be taken only after that repository's existing findings have been triaged.
+
 ## Common Development Tasks
 
 ### Creating a New Feature
