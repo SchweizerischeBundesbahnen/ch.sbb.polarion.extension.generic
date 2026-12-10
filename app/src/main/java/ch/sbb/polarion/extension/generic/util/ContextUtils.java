@@ -45,6 +45,7 @@ public class ContextUtils {
     private static synchronized List<Class<?>> getDiscoverableClasses() {
         if (discoverableClasses == null) {
             try (ScanResult result = new ClassGraph()
+                    .overrideClassLoaders(ContextUtils.class.getClassLoader())
                     .acceptPackages(BASE_PACKAGE)
                     .enableClassInfo()
                     .enableAnnotationInfo()
