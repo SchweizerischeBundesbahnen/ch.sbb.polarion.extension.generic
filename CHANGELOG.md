@@ -1,5 +1,16 @@
 # Changelog
 
+## [17.0.3](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v17.0.2...v17.0.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency io.github.classgraph:classgraph to v4.8.201 ([#795](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/795)) ([e8e2075](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/e8e2075bc5dd3749f73c7856d2431d0247e04ed0))
+* keep webapp class loader out of job threads ([#807](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/807)) ([e6fbdeb](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/e6fbdeb0244ca44d0a41048faa8da3fb73422a94))
+* let extensions enable named settings endpoints ([#809](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/809)) ([2853c1a](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/2853c1af7635dcb9a9e6cb14bc0666da11a55b2d))
+* stop bundling slf4j-api ([#810](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/810)) ([c0e8b69](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/c0e8b69fe688fef33ad9cef93cbce7330a21715a))
+* stop readiness probe from logging Guice WARN stack traces on start ([#806](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/806)) ([c1e7e61](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/c1e7e619cbbdbd7633cbf6da9a93366cdf8dadf2)), closes [#805](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/805)
+
 ## [17.0.2](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v17.0.1...v17.0.2) (2026-12-10)
 
 
