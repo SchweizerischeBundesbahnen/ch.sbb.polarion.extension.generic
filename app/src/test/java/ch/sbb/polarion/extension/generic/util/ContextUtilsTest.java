@@ -1,11 +1,17 @@
 package ch.sbb.polarion.extension.generic.util;
 
+import io.github.classgraph.ClassGraph;
+import io.github.classgraph.ScanResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 
+import java.lang.reflect.Field;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.util.Set;
 import java.util.jar.Attributes;
 import java.util.stream.Stream;
@@ -13,7 +19,14 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Answers.RETURNS_DEEP_STUBS;
+import static org.mockito.Answers.RETURNS_SELF;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 class ContextUtilsTest {
 
@@ -68,6 +81,28 @@ class ContextUtilsTest {
     @Test
     void testFindSubTypesExcludesQueriedTypeItself() {
         assertTrue(ContextUtils.findSubTypes(DiscoverableImpl.class).isEmpty());
+    }
+
+    @Test
+    void testFindSubTypesScansTheClassLoaderOfTheExtensionWhateverTheContextClassLoaderOfTheThread() throws Exception {
+        // The hotreload extension starts a bundle from its own web application, whose class loader the startup thread inherits
+        Field cache = ContextUtils.class.getDeclaredField("discoverableClasses");
+        cache.setAccessible(true);
+        cache.set(null, null);
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+        try (URLClassLoader otherWebapp = new URLClassLoader(new URL[0], null);
+             MockedConstruction<ClassGraph> classGraphs = mockConstruction(ClassGraph.class, withSettings().defaultAnswer(RETURNS_SELF),
+                     (classGraph, context) -> when(classGraph.scan()).thenReturn(mock(ScanResult.class, RETURNS_DEEP_STUBS)))) {
+            thread.setContextClassLoader(otherWebapp);
+
+            ContextUtils.findSubTypes(TestDiscoverableService.class);
+
+            verify(classGraphs.constructed().get(0)).overrideClassLoaders(ContextUtils.class.getClassLoader());
+        } finally {
+            thread.setContextClassLoader(original);
+            cache.set(null, null);
+        }
     }
 
     public interface TestDiscoverableService {
