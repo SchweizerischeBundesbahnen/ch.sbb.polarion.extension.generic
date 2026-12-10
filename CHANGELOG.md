@@ -1,5 +1,12 @@
 # Changelog
 
+## [17.0.4](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v17.0.3...v17.0.4) (2026-12-10)
+
+
+### Bug Fixes
+
+* scan the class loader of the extension ([#812](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/812)) ([80d74e6](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/80d74e66fdf0dad9e318119a7c528be48c962b29))
+
 ## [17.0.3](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v17.0.2...v17.0.3) (2026-12-10)
 
 
