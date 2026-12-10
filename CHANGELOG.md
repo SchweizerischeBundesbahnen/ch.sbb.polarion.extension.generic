@@ -1,5 +1,13 @@
 # Changelog
 
+## [17.0.2](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v17.0.1...v17.0.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* declare the Apache License 2.0 in the parent POM ([#797](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/797)) ([a275119](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/a2751197da1cd86af5c88de72d9f7b9c695e6f39))
+* take jackson and snakeyaml from Polarion bundles ([#802](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/802)) ([90678c9](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/90678c995d7c7d4af6c829e8d14291acfbc7e50d))
+
 ## [17.0.1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v17.0.0...v17.0.1) (2026-12-03)
 
 

@@ -95,6 +95,7 @@ Before you submit your Pull Request (PR) consider the following guidelines:
 
 * In GitHub, send a pull request to `sbb-your-project:main`.
   The PR title and message should as well conform to the [commit message conventions](#commit-message-guidelines).
+* The checks of a pull request opened from a fork cannot pass. The build resolves the Polarion dependencies from an authenticated repository, and GitHub does not pass secrets to workflows triggered from a fork, so the Maven build and the CodeQL analysis fail there. A maintainer therefore pushes your branch, with your commits unchanged, to this repository and opens a pull request from it, so that the checks run with the credentials they need. Nothing further is required from you.
 
 ### <a id="commit-message-guidelines"></a>Commit Message Guidelines
 This project uses [Conventional Commits](https://www.conventionalcommits.org/) to generate the Changelog using the [Release Please GitHub action](.github/workflows/release-please.yml).
