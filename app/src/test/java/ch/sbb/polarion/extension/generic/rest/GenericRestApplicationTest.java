@@ -68,4 +68,34 @@ class GenericRestApplicationTest {
         assertTrue(classes.contains(NamedSettingsApiController.class));
         assertTrue(classes.contains(NamedSettingsInternalController.class));
     }
+
+    @Test
+    void getClassesContainsNamedSettingsControllersWhenEnabledBeforeRegistration() {
+        // An extension which registers its named settings after Jersey reads the classes, for example in its bundle activator
+        GenericRestApplication app = new GenericRestApplication() {
+            @Override
+            protected boolean isNamedSettingsEnabled() {
+                return true;
+            }
+        };
+
+        Set<Class<?>> classes = app.getClasses();
+        assertTrue(classes.contains(NamedSettingsApiController.class));
+        assertTrue(classes.contains(NamedSettingsInternalController.class));
+    }
+
+    @Test
+    void getClassesOmitsNamedSettingsControllersWhenDisabled() {
+        NamedSettingsRegistry.INSTANCE.register(List.of(mock(GenericNamedSettings.class)));
+        GenericRestApplication app = new GenericRestApplication() {
+            @Override
+            protected boolean isNamedSettingsEnabled() {
+                return false;
+            }
+        };
+
+        Set<Class<?>> classes = app.getClasses();
+        assertFalse(classes.contains(NamedSettingsApiController.class));
+        assertFalse(classes.contains(NamedSettingsInternalController.class));
+    }
 }
