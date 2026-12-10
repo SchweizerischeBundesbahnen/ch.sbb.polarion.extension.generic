@@ -1,5 +1,6 @@
 package ch.sbb.polarion.extension.generic;
 
+import com.google.inject.Inject;
 import com.polarion.alm.ui.server.forms.extensions.IFormExtension;
 import com.polarion.alm.ui.server.forms.extensions.impl.FormExtensionsRegistry;
 import org.junit.jupiter.api.Test;
@@ -55,6 +56,14 @@ class GenericBundleActivatorTest {
     @Test
     void readinessProbeStartsUninjected() {
         assertNull(new GenericBundleActivator.ReadinessProbe().contributions);
+    }
+
+    @Test
+    void readinessProbeInjectionIsOptional() throws NoSuchFieldException {
+        // Guice skips an optional field whose binding is missing instead of throwing, so the probe
+        // causes no WARN while Polarion's injector does not bind the contributions yet.
+        Inject inject = GenericBundleActivator.ReadinessProbe.class.getDeclaredField("contributions").getAnnotation(Inject.class);
+        assertTrue(inject.optional());
     }
 
     @Test

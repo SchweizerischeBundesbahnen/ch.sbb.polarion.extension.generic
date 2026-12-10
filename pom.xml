@@ -633,6 +633,13 @@
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
+        <!-- The Guice jar is nested in the com.polarion.platform.guice bundle, which exports com.google.inject. -->
+        <dependency>
+            <groupId>com.polarion.platform.guice</groupId>
+            <artifactId>guice_7.0.0</artifactId>
+            <version>${polarion.version}</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>com.polarion.subterra.base</groupId>
             <artifactId>subterra-base-core</artifactId>
@@ -941,14 +948,8 @@
         <!-- In Polarion 2612 a transaction calls GuicePlatform.tryInjectMembers, and the static initializer of
              GuicePlatform creates an EclipseHiveMindPlatform. A unit test that runs a transaction therefore fails
              with NoClassDefFoundError unless the Guice and HiveMind classes are on the test classpath. Polarion
-             supplies them at runtime; the Guice jar is nested in the com.polarion.platform.guice bundle.
+             supplies them at runtime; Guice is a provided dependency above.
              subterra-uniform-persistence holds UnknownObjectException, which ModuleUtils needs to load. -->
-        <dependency>
-            <groupId>com.polarion.platform.guice</groupId>
-            <artifactId>guice_7.0.0</artifactId>
-            <version>${polarion.version}</version>
-            <scope>test</scope>
-        </dependency>
         <dependency>
             <groupId>com.polarion.platform.hivemind</groupId>
             <artifactId>platform-hivemind</artifactId>
