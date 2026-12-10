@@ -672,6 +672,12 @@
             <version>${polarion.version}</version>
             <scope>provided</scope>
         </dependency>
+        <dependency>
+            <groupId>com.polarion.thirdparty</groupId>
+            <artifactId>com.fasterxml.jackson.module.jakarta.xmlbind.annotations_2.22.2</artifactId>
+            <version>${polarion.version}</version>
+            <scope>provided</scope>
+        </dependency>
 
         <dependency>
             <groupId>jakarta.ws.rs</groupId>
@@ -699,6 +705,14 @@
                 <exclusion>
                     <groupId>com.fasterxml.jackson.core</groupId>
                     <artifactId>jackson-databind</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                    <artifactId>jackson-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.module</groupId>
+                    <artifactId>jackson-module-jakarta-xmlbind-annotations</artifactId>
                 </exclusion>
                 <!-- Polarion 2612 ships jakarta.xml.bind-api_4.0.2 and
                      jakarta.activation-api_2.1.4 as OSGi bundles; resolved at
