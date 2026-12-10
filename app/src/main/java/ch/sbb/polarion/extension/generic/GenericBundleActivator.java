@@ -5,7 +5,7 @@ import com.polarion.alm.ui.server.forms.extensions.IFormExtension;
 import com.polarion.alm.ui.server.forms.extensions.impl.FormExtensionsRegistry;
 import com.polarion.core.util.logging.Logger;
 import com.polarion.platform.guice.ipi.GuicePlatform;
-import jakarta.inject.Inject;
+import com.google.inject.Inject;
 import org.jetbrains.annotations.NotNull;
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
@@ -149,9 +149,12 @@ public abstract class GenericBundleActivator implements BundleActivator {
     /**
      * Probes the global Guice injector the same way {@link FormExtensionsRegistry} does: while the
      * platform is not yet initialized {@code GuicePlatform.tryInjectMembers} is a no-op, so the
-     * probe's {@code @Inject} field stays {@code null}; once the injector exists the (always-bound)
-     * {@code Set<FormExtensionContribution>} gets injected. Using {@code tryInjectMembers} keeps
-     * this free of any compile-time dependency on Guice. Overridable so tests can drive readiness.
+     * probe's {@code @Inject} field stays {@code null}; once the injector binds
+     * {@code Set<FormExtensionContribution>}, the set gets injected. Overridable so tests can drive readiness.
+     * <p>
+     * Polarion 2612 first publishes a parent injector without that binding, then replaces it with a child
+     * injector which has it. The injection is optional, so the parent injector skips the field instead of
+     * throwing: {@code tryInjectMembers} logs each failed injection as a WARN with a stack trace.
      *
      * @return {@code true} once the global injector injects the probe
      */
@@ -174,7 +177,7 @@ public abstract class GenericBundleActivator implements BundleActivator {
         // Field (not constructor) injection is required: Guice populates this via tryInjectMembers()
         // on an already-constructed probe, exactly as Polarion's own FormExtensionsRegistry does.
         @SuppressWarnings("java:S6813")
-        @Inject
+        @Inject(optional = true)
         Set<FormExtensionContribution> contributions;
     }
 }
