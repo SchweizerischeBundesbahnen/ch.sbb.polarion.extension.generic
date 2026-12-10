@@ -42,6 +42,8 @@ git push origin release-v6
 
 The `release-v*` pattern in the workflow automatically recognizes new LTS branches.
 
+SonarCloud fails the quality gate on the first analysis of a new long-lived branch, so the build of the push that creates a `release-v*` branch runs the analysis without waiting for the quality gate. Every later push to the branch waits for it as usual.
+
 ### LTS Release Workflow
 
 1. Cherry-pick or commit fixes to the LTS branch (e.g., `release-v6`)
