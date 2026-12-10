@@ -134,11 +134,22 @@ public class GenericRestApplication extends Application {
                 SwaggerController.class,
                 SwaggerDefinitionController.class
         ));
-        if (!NamedSettingsRegistry.INSTANCE.getAll().isEmpty()) {
+        if (isNamedSettingsEnabled()) {
             genericControllerClasses.add(NamedSettingsApiController.class);
             genericControllerClasses.add(NamedSettingsInternalController.class);
         }
         return genericControllerClasses;
+    }
+
+    /**
+     * Whether the REST application serves the named settings endpoints. Jersey asks once, when the REST application
+     * starts. By default, the endpoints are served if {@link NamedSettingsRegistry} is not empty at that moment.
+     * <p>
+     * Override it to return {@code true} if the extension registers its named settings later than the constructor of
+     * this class, for example in its bundle activator. The endpoints are otherwise missing if the registration comes last.
+     */
+    protected boolean isNamedSettingsEnabled() {
+        return !NamedSettingsRegistry.INSTANCE.getAll().isEmpty();
     }
 
     @NotNull

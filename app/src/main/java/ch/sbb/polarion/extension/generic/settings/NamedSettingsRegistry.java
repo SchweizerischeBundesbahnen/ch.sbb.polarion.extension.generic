@@ -19,8 +19,10 @@ public enum NamedSettingsRegistry {
     private final AtomicReference<Set<GenericNamedSettings>> settingsSnapshot = new AtomicReference<>(Set.of());
 
     /**
-     * Register a new setting. It's a good idea to call it before REST application initialization,
-     * for example in the constructor of the {@link ch.sbb.polarion.extension.generic.rest.GenericRestApplication}'s subclass constructor.
+     * Register a new setting. Call it in the constructor of the
+     * {@link ch.sbb.polarion.extension.generic.rest.GenericRestApplication} subclass, so that the REST application
+     * finds the settings when it starts. An extension which registers them elsewhere, for example in its bundle activator,
+     * overrides {@link ch.sbb.polarion.extension.generic.rest.GenericRestApplication#isNamedSettingsEnabled()} to return {@code true}.
      */
     public NamedSettingsRegistry register(List<GenericNamedSettings<?>> settingsList) {
         settingsSnapshot.updateAndGet(current -> {
