@@ -324,11 +324,11 @@ Bundle-Activator: ch.sbb.polarion.extension.pdf_exporter.ExtensionBundleActivato
   > subclass hook may safely touch Polarion's platform. This is transparent to subclasses — just
   > implement `getExtensions()` and, if needed, override `onStart()`.
 
-* `Export-Package` — if the extension exports packages for use by other bundles:
+* `Export-Package` — only the packages another bundle imports. Do not export the root package or any package with a class named in a `<contribution>` of `hivemodule.xml` (see `CLAUDE.md`):
 
 ```properties
-Export-Package: ch.sbb.polarion.extension.pdf_exporter,
- ch.sbb.polarion.extension.pdf_exporter.converter
+Export-Package: ch.sbb.polarion.extension.pdf_exporter.converter,
+ ch.sbb.polarion.extension.pdf_exporter.rest.model
 ```
 
 * Any other extension-specific entries (e.g. `Guice-Modules`)
