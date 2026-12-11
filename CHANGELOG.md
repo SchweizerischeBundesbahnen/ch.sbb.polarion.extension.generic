@@ -1,5 +1,12 @@
 # Changelog
 
+## [17.0.5](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v17.0.4...v17.0.5) (2026-12-11)
+
+
+### Documentation
+
+* explain why HiveMind classes are not exported ([#815](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/issues/815)) ([1a752a1](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/commit/1a752a11034bec61175ca18f4357d8b9c234f0ae))
+
 ## [17.0.4](https://github.com/SchweizerischeBundesbahnen/ch.sbb.polarion.extension.generic/compare/v17.0.3...v17.0.4) (2026-12-10)
 
 
