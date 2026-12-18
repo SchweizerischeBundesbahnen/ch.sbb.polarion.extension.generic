@@ -37,8 +37,9 @@ class RequestBodyLimitInterceptorTest {
                 () -> objectMapper.readValue("{\"inner\":{\"value\":" + TOO_LONG_NUMBER + "}}", Payload.class));
         assertInstanceOf(StreamConstraintsException.class, exception.getCause());
 
+        ReaderInterceptorContext context = contextThrowing(exception);
         RequestBodyLimitExceededException thrown = assertThrows(RequestBodyLimitExceededException.class,
-                () -> interceptor.aroundReadFrom(contextThrowing(exception)));
+                () -> interceptor.aroundReadFrom(context));
         assertSame(exception, thrown.getCause());
         assertEquals(exception.getMessage(), thrown.getMessage());
     }
@@ -48,8 +49,9 @@ class RequestBodyLimitInterceptorTest {
         StreamConstraintsException exception = assertThrows(StreamConstraintsException.class,
                 () -> objectMapper.readValue(TOO_LONG_NUMBER, BigInteger.class));
 
+        ReaderInterceptorContext context = contextThrowing(exception);
         RequestBodyLimitExceededException thrown = assertThrows(RequestBodyLimitExceededException.class,
-                () -> interceptor.aroundReadFrom(contextThrowing(exception)));
+                () -> interceptor.aroundReadFrom(context));
         assertSame(exception, thrown.getCause());
     }
 
@@ -58,8 +60,9 @@ class RequestBodyLimitInterceptorTest {
         MismatchedInputException exception = assertThrows(MismatchedInputException.class,
                 () -> objectMapper.readValue("\"abc\"", Integer.class));
 
+        ReaderInterceptorContext context = contextThrowing(exception);
         assertSame(exception, assertThrows(MismatchedInputException.class,
-                () -> interceptor.aroundReadFrom(contextThrowing(exception))));
+                () -> interceptor.aroundReadFrom(context)));
     }
 
     @Test
@@ -67,16 +70,18 @@ class RequestBodyLimitInterceptorTest {
         InvalidDefinitionException exception = InvalidDefinitionException.from(
                 objectMapper.createParser("{}"), "no creator", objectMapper.constructType(Payload.class));
 
+        ReaderInterceptorContext context = contextThrowing(exception);
         assertSame(exception, assertThrows(InvalidDefinitionException.class,
-                () -> interceptor.aroundReadFrom(contextThrowing(exception))));
+                () -> interceptor.aroundReadFrom(context)));
     }
 
     @Test
     void testRuntimeFailurePassesThrough() throws IOException {
         IllegalStateException exception = new IllegalStateException("boom");
 
+        ReaderInterceptorContext context = contextThrowing(exception);
         assertSame(exception, assertThrows(IllegalStateException.class,
-                () -> interceptor.aroundReadFrom(contextThrowing(exception))));
+                () -> interceptor.aroundReadFrom(context)));
     }
 
     @Test
