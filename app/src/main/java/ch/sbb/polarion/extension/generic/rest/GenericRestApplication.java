@@ -20,11 +20,13 @@ import ch.sbb.polarion.extension.generic.rest.exception.mapper.NotFoundException
 import ch.sbb.polarion.extension.generic.rest.exception.mapper.ObjectNotFoundExceptionMapper;
 import ch.sbb.polarion.extension.generic.rest.exception.mapper.NotAuthorizedExceptionMapper;
 import ch.sbb.polarion.extension.generic.rest.exception.mapper.PermissionDeniedExceptionMapper;
+import ch.sbb.polarion.extension.generic.rest.exception.mapper.RequestBodyLimitExceededExceptionMapper;
 import ch.sbb.polarion.extension.generic.rest.exception.mapper.UncaughtExceptionMapper;
 import ch.sbb.polarion.extension.generic.rest.feature.LifecycleBindingFeature;
 import ch.sbb.polarion.extension.generic.rest.filter.AuthenticationFilter;
 import ch.sbb.polarion.extension.generic.rest.filter.CorsFilter;
 import ch.sbb.polarion.extension.generic.rest.filter.LogoutFilter;
+import ch.sbb.polarion.extension.generic.rest.filter.RequestBodyLimitInterceptor;
 import ch.sbb.polarion.extension.generic.settings.NamedSettingsRegistry;
 import org.glassfish.jersey.jackson.JacksonFeature;
 import org.jetbrains.annotations.NotNull;
@@ -71,7 +73,8 @@ public class GenericRestApplication extends Application {
         return Set.of(
                 new AuthenticationFilter(),
                 new CorsFilter(),
-                new LogoutFilter()
+                new LogoutFilter(),
+                new RequestBodyLimitInterceptor()
         );
     }
 
@@ -90,6 +93,7 @@ public class GenericRestApplication extends Application {
                 new NotFoundExceptionMapper(),
                 new ObjectNotFoundExceptionMapper(),
                 new PermissionDeniedExceptionMapper(),
+                new RequestBodyLimitExceededExceptionMapper(),
                 new UncaughtExceptionMapper()
         );
     }

@@ -2,7 +2,9 @@ package ch.sbb.polarion.extension.generic.rest;
 
 import ch.sbb.polarion.extension.generic.rest.controller.settings.NamedSettingsApiController;
 import ch.sbb.polarion.extension.generic.rest.controller.settings.NamedSettingsInternalController;
+import ch.sbb.polarion.extension.generic.rest.exception.mapper.RequestBodyLimitExceededExceptionMapper;
 import ch.sbb.polarion.extension.generic.rest.feature.LifecycleBindingFeature;
+import ch.sbb.polarion.extension.generic.rest.filter.RequestBodyLimitInterceptor;
 import ch.sbb.polarion.extension.generic.settings.GenericNamedSettings;
 import ch.sbb.polarion.extension.generic.settings.NamedSettingsRegistry;
 import ch.sbb.polarion.extension.generic.test_extensions.PlatformContextMockExtension;
@@ -47,6 +49,13 @@ class GenericRestApplicationTest {
         GenericRestApplication app = new GenericRestApplication();
         assertTrue(app.getSingletons().stream()
                 .anyMatch(s -> s instanceof ContainerRequestFilter || s instanceof ContainerResponseFilter));
+    }
+
+    @Test
+    void getSingletonsContainsTheRequestBodyLimitHandling() {
+        Set<Object> singletons = new GenericRestApplication().getSingletons();
+        assertTrue(singletons.stream().anyMatch(RequestBodyLimitInterceptor.class::isInstance));
+        assertTrue(singletons.stream().anyMatch(RequestBodyLimitExceededExceptionMapper.class::isInstance));
     }
 
     @Test
